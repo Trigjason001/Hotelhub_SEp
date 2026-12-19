@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HostelHub — Student &amp; Admin Accommodation Portal</title>
+  <style>
+    :root {
+      --crimson: #7a121c;
+      --crimson-dark: #5b0b13;
+      --crimson-soft: #961b27;
+      --bg-page: #d9cfd0;
+      --card-bg: #ffffff;
+      --text-main: #222222;
+      --text-muted: #666666;
+      --border-light: #e3e3e3;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-page); color: var(--text-main); padding: 16px; }
+    .portal-shell { max-width: 1200px; margin: 0 auto; background: #f6f4f4; border-radius: 10px; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,0.16); border: 1px solid #c7b8ba; }
+    .top-bar { background: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); flex-wrap: wrap; gap: 10px; }
+    .brand-logo { font-size: 22px; font-weight: 700; color: var(--crimson); text-decoration: none; }
+    .db-badge { font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+    .db-ok { background: #e7f6ec; color: #1b6e39; border: 1px solid #bce3c9; }
+    .db-err { background: #fdecec; color: #a11a25; border: 1px solid #f2c2c6; }
+    .nav-bar { background: #fff; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); flex-wrap: wrap; gap: 8px; }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .nav-links a { display: inline-block; padding: 12px 2px; font-size: 13px; font-weight: 500; color: #444; text-decoration: none; border-bottom: 2px solid transparent; }
+    .nav-links a.active, .nav-links a:hover { color: var(--crimson); border-bottom-color: var(--crimson); font-weight: 600; }
+    .role-pill { background: #eef8f1; color: #1f6f3b; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid #c8e6d1; }
+    .content { padding: 18px 24px 24px; }
+    .flash-msg { padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 13px; font-weight: 500; background: #eef8f1; color: #175c30; border: 1px solid #bde3c9; }
+    .flash-msg.error { background: #fdecec; color: #8f141e; border-color: #f3c2c6; }
+    .hero-banner { background: linear-gradient(90deg, var(--crimson-dark), var(--crimson)); color: #fff; padding: 16px 20px; border-radius: 8px; margin-bottom: 14px; }
+    .hero-banner h1 { font-size: 18px; margin-bottom: 4px; }
+    .hero-banner p { font-size: 12px; opacity: 0.92; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+    .kpi-card { background: #fff; border: 1px solid var(--border-light); border-radius: 8px; padding: 12px 14px; }
+    .kpi-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-value { font-size: 19px; font-weight: 700; color: var(--crimson); }
+    .kpi-value.dark { font-size: 13px; color: var(--text-main); }
+    .two-col { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; margin-bottom: 16px; }
+    .panel { background: #fff; border: 1px solid var(--border-light); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    .panel h2 { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+    .rules-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.45; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 11.5px; font-weight: 600; color: #444; }
+    .form-group input, .form-group select { padding: 8px 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 12.5px; }
+    .btn-primary { margin-top: 12px; width: 100%; padding: 10px 14px; background: var(--crimson); color: #fff; font-size: 13px; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; }
+    .btn-primary:hover { background: var(--crimson-soft); }
+    .btn-sm { background: var(--crimson); color: #fff; border: none; border-radius: 4px; padding: 5px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .btn-danger { background: #b91c1c; color: #fff; border: none; border-radius: 4px; padding: 5px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px; text-align: left; border-bottom: 1px solid #ececec; }
+    th { color: var(--text-muted); font-size: 11.5px; font-weight: 600; }
+    .badge-avail { background: #e7f6ec; color: #1b6e39; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge-booked { background: #fdecec; color: #a11a25; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .footer { background: var(--crimson-dark); color: #f2e8e9; text-align: center; padding: 10px 16px; font-size: 11.5px; }
+    @media (max-width: 900px) { .kpi-grid, .two-col, .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="top-bar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <a class="brand-logo" href="{{ url_for('index', tab='dashboard') }}">HostelHub</a>
+        <span class="db-badge {{ 'db-ok' if db_ok else 'db-err' }}">{{ db_msg }}</span>
+      </div>
+      <div style="text-align:right; font-size:12px;">
+        <strong>HostelHub General Portal</strong><br />
+        <span>{% if is_admin %}Admin: {{ admin_user }}{% else %}Student / Customer View{% endif %}</span>
+      </div>
+    </header>
+
+    <nav class="nav-bar">
+      <div class="nav-links">
+        <a href="{{ url_for('index', tab='dashboard') }}" class="{{ 'active' if active_tab == 'dashboard' else '' }}">Dashboard</a>
+        <a href="{{ url_for('index', tab='rooms') }}" class="{{ 'active' if active_tab == 'rooms' else '' }}">Hostel Rooms</a>
+        <a href="{{ url_for('index', tab='bookings') }}" class="{{ 'active' if active_tab == 'bookings' else '' }}">My Bookings</a>
+        <a href="{{ url_for('index', tab='rules') }}" class="{{ 'active' if active_tab == 'rules' else '' }}">Rules &amp; Regulations</a>
+        <a href="{{ url_for('index', tab='payments') }}" class="{{ 'active' if active_tab == 'payments' else '' }}">Payments</a>
+        <a href="{{ url_for('index', tab='sms') }}" class="{{ 'active' if active_tab == 'sms' else '' }}">SMS Gateway</a>
+        <a href="{{ url_for('index', tab='admin') }}" class="{{ 'active' if active_tab == 'admin' else '' }}">Admin Portal</a>
+      </div>
+      <span class="role-pill">{{ 'Admin Mode' if is_admin else 'Student / Regular' }}</span>
+    </nav>
+
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash-msg {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <section class="hero-banner">
+        <h1>HostelHub &mdash; General Student Accommodation &amp; Booking Portal</h1>
+        <p>Find, Book &amp; Manage Your Hostel Stay Across Campuses</p>
+      </section>
+
+      {% if active_tab == 'dashboard' %}
+        <section class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Total Rooms:</div><div class="kpi-value">{{ stats.total_rooms }}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Available:</div><div class="kpi-value">{{ stats.available_rooms }}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Booked:</div><div class="kpi-value">{{ stats.booked_rooms }}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Hostel Rules:</div><div class="kpi-value dark">{{ stats.rules_count }}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Payment Methods Active:</div><div class="kpi-value dark">{{ stats.payment_methods }}</div></div>
+        </section>
+
+        <section class="two-col">
+          <div class="panel">
+            <h2>Hostel Rules &amp; Regulations</h2>
+            <ul class="rules-list">
+              {% for r in rules %}
+                <li>{{ loop.index }}. {{ r.rule_text }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h2>Quick Book Room</h2>
+            <form action="{{ url_for('create_booking') }}" method="POST">
+              <div class="form-grid">
+                <div class="form-group"><label>Student Name</label><input name="student_name" placeholder="Ama Mensah" required /></div>
+                <div class="form-group"><label>Student ID</label><input name="student_id" placeholder="5240100641" required /></div>
+                <div class="form-group"><label>Phone Number</label><input name="phone" placeholder="+233 24 000 0000" required /></div>
+                <div class="form-group">
+                  <label>Duration of Stay</label>
+                  <select name="duration">{% for d in durations %}<option value="{{ d.label }}">{{ d.label }}</option>{% endfor %}</select>
+                </div>
+                <div class="form-group">
+                  <label>Selected Room</label>
+                  <select name="selected_room">{% for r in rooms %}<option value="{{ r.room_no }}">{{ r.code }} - GHS {{ "{:,}".format(r.price_int) }}</option>{% endfor %}</select>
+                </div>
+                <div class="form-group">
+                  <label>Payment Method</label>
+                  <select name="payment_method">{% for p in payment_options %}<option value="{{ p }}">{{ p }}</option>{% endfor %}</select>
+                </div>
+              </div>
+              <button type="submit" class="btn-primary">Confirm Booking &amp; Save to MySQL</button>
+            </form>
+          </div>
+        </section>
+
+      {% elif active_tab == 'rooms' %}
+        <div class="panel">
+          <h2>Hostel Rooms</h2>
+          <table>
+            <thead><tr><th>Room No.</th><th>Room Type</th><th>Price (GHS)</th><th>Status</th><th>Duration Options</th></tr></thead>
+            <tbody>
+              {% for room in rooms %}
+                <tr>
+                  <td>{{ room.room_no }}</td>
+                  <td>{{ room.room_type }}</td>
+                  <td>GHS {{ "{:,}".format(room.price_int) }}</td>
+                  <td><span class="{{ 'badge-avail' if room.status == 'Available' else 'badge-booked' }}">{{ room.status }}</span></td>
+                  <td>{{ room.duration_label }}</td>
+                </tr>
+              {% else %}<tr><td colspan="5">No rooms found.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+      {% elif active_tab == 'bookings' %}
+        <div class="panel">
+          <h2>My Bookings</h2>
+          <table>
+            <thead><tr><th>Name</th><th>ID</th><th>Phone</th><th>Room</th><th>Price</th><th>Type</th><th>Days</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              {% for b in bookings %}
+                <tr>
+                  <td>{{ b.name }}</td><td>{{ b.student_id }}</td><td>{{ b.phone }}</td><td>{{ b.room_no }}</td>
+                  <td>GHS {{ "{:,}".format(b.price_int) }}</td><td>{{ b.stay_type }}</td><td>{{ b.days }}</td><td>{{ b.payment }}</td>
+                  <td><span class="badge-avail">{{ b.status }}</span></td>
+                  <td>
+                    <form action="{{ url_for('cancel_booking', booking_id=b.id) }}" method="POST">
+                      <input type="hidden" name="next_tab" value="bookings" />
+                      <button type="submit" class="btn-danger">Cancel</button>
+                    </form>
+                  </td>
+                </tr>
+              {% else %}<tr><td colspan="10">No bookings yet.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+      {% elif active_tab == 'rules' %}
+        <div class="panel">
+          <h2>Hostel Rules &amp; Regulations</h2>
+          <ul class="rules-list">
+            {% for r in rules %}<li>{{ loop.index }}. {{ r.rule_text }}</li>{% else %}<li>No rules configured yet.</li>{% endfor %}
+          </ul>
+        </div>
+
+      {% elif active_tab == 'payments' %}
+        <div class="panel">
+          <h2>Payment History</h2>
+          <table>
+            <thead><tr><th>ID</th><th>Student</th><th>Student ID</th><th>Method</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for p in payments %}
+                <tr>
+                  <td>#{{ p.id }}</td><td>{{ p.student_name }}</td><td>{{ p.student_id }}</td><td>{{ p.method }}</td>
+                  <td>GHS {{ "{:,}".format(p.amount_int) }}</td><td><span class="badge-avail">{{ p.status }}</span></td><td>{{ p.created_at }}</td>
+                </tr>
+              {% else %}<tr><td colspan="7">No payment records yet. Book a room to generate one.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+      {% elif active_tab == 'sms' %}
+        <div class="panel">
+          <h2>SMS Gateway Logs</h2>
+          <table>
+            <thead><tr><th>ID</th><th>Phone</th><th>Message</th><th>Status</th><th>Sent At</th></tr></thead>
+            <tbody>
+              {% for s in sms_logs %}
+                <tr><td>#{{ s.id }}</td><td>{{ s.phone }}</td><td>{{ s.message }}</td><td><span class="badge-avail">{{ s.status }}</span></td><td>{{ s.sent_at }}</td></tr>
+              {% else %}<tr><td colspan="5">No SMS messages sent yet.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+      {% elif active_tab == 'admin' %}
+        {% if not is_admin %}
+          <div class="panel" style="max-width:420px; margin:20px auto;">
+            <h2>Admin Portal Sign In</h2>
+            <p style="font-size:12px; color:#666; margin-bottom:12px;">Enter your administrator credentials to manage rooms, rules, and counts.</p>
+            <form action="{{ url_for('admin_login') }}" method="POST">
+              <div class="form-group" style="margin-bottom:10px;"><label>Username</label><input name="username" required /></div>
+              <div class="form-group" style="margin-bottom:10px;"><label>Password</label><input name="password" type="password" required /></div>
+              <button type="submit" class="btn-primary">Sign In as Admin</button>
+            </form>
+          </div>
+        {% else %}
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h2>Admin Control Panel</h2>
+            <form action="{{ url_for('admin_logout') }}" method="POST"><button type="submit" class="btn-danger">Log Out</button></form>
+          </div>
+
+          <!-- Edit KPI / Summary Numbers -->
+          <div class="panel">
+            <h2>Edit Dashboard Counts &amp; Payment Methods</h2>
+            <form action="{{ url_for('admin_update_settings') }}" method="POST">
+              <div class="form-grid">
+                <div class="form-group"><label>Total Rooms</label><input type="number" name="total_rooms" value="{{ stats.total_rooms }}" required /></div>
+                <div class="form-group"><label>Available Rooms</label><input type="number" name="available_rooms" value="{{ stats.available_rooms }}" required /></div>
+                <div class="form-group"><label>Booked Rooms</label><input type="number" name="booked_rooms" value="{{ stats.booked_rooms }}" required /></div>
+                <div class="form-group"><label>Active Payment Methods</label><input name="payment_methods" value="{{ stats.payment_methods }}" required /></div>
+              </div>
+              <button type="submit" class="btn-primary">Save Dashboard Settings</button>
+            </form>
+          </div>
+
+          <!-- Manage Rooms -->
+          <div class="panel">
+            <h2>Manage Hostel Rooms</h2>
+            <form action="{{ url_for('admin_add_room') }}" method="POST" style="margin-bottom:14px;">
+              <div class="form-grid">
+                <div class="form-group"><label>Room No.</label><input name="room_no" placeholder="C301" required /></div>
+                <div class="form-group"><label>Room Type</label><input name="room_type" placeholder="2-in-a-Room" required /></div>
+                <div class="form-group"><label>Price (GHS)</label><input type="number" step="0.01" name="price" placeholder="2500" required /></div>
+                <div class="form-group">
+                  <label>Status</label>
+                  <select name="status"><option value="Available">Available</option><option value="Booked">Booked</option></select>
+                </div>
+                <div class="form-group"><label>Duration Option</label><input name="duration_label" value="120 Days (Full Semester)" required /></div>
+              </div>
+              <button type="submit" class="btn-primary">Add New Room</button>
+            </form>
+
+            <table>
+              <thead><tr><th>Room No.</th><th>Type</th><th>Price</th><th>Status</th><th>Duration</th><th>Actions</th></tr></thead>
+              <tbody>
+                {% for r in rooms %}
+                  <tr>
+                    <td><strong>{{ r.room_no }}</strong></td>
+                    <td><input form="upd-{{ r.id }}" name="room_type" value="{{ r.room_type }}" style="width:120px; padding:4px;" /></td>
+                    <td><input form="upd-{{ r.id }}" name="price" type="number" step="0.01" value="{{ r.price_int }}" style="width:80px; padding:4px;" /></td>
+                    <td>
+                      <select form="upd-{{ r.id }}" name="status" style="padding:4px;">
+                        <option value="Available" {{ 'selected' if r.status == 'Available' else '' }}>Available</option>
+                        <option value="Booked" {{ 'selected' if r.status == 'Booked' else '' }}>Booked</option>
+                      </select>
+                    </td>
+                    <td><input form="upd-{{ r.id }}" name="duration_label" value="{{ r.duration_label }}" style="width:140px; padding:4px;" /></td>
+                    <td style="display:flex; gap:6px;">
+                      <form id="upd-{{ r.id }}" action="{{ url_for('admin_update_room', room_id=r.id) }}" method="POST"><button type="submit" class="btn-sm">Save</button></form>
+                      <form action="{{ url_for('admin_delete_room', room_id=r.id) }}" method="POST"><button type="submit" class="btn-danger">Delete</button></form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Manage Rules (Add, Edit, Delete) -->
+          <div class="panel">
+            <h2>Manage Hostel Rules &amp; Regulations</h2>
+            <form action="{{ url_for('admin_add_rule') }}" method="POST" style="display:flex; gap:8px; margin-bottom:12px;">
+              <input name="rule_text" placeholder="Enter new hostel rule..." style="flex:1; padding:8px; border:1px solid #ccc; border-radius:5px;" required />
+              <button type="submit" class="btn-sm">Add Rule</button>
+            </form>
+            <table>
+              <thead>
+                <tr>
+                  <th>Rule Text</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in rules %}
+                  <tr>
+                    <td>
+                      <input
+                        form="rule-upd-{{ r.id }}"
+                        name="rule_text"
+                        value="{{ r.rule_text }}"
+                        style="width:100%; padding:5px 8px; border:1px solid #ccc; border-radius:4px;"
+                        required
+                      />
+                    </td>
+                    <td style="display:flex; gap:6px; white-space:nowrap;">
+                      <form id="rule-upd-{{ r.id }}" action="{{ url_for('admin_update_rule', rule_id=r.id) }}" method="POST">
+                        <button type="submit" class="btn-sm">Save</button>
+                      </form>
+                      <form action="{{ url_for('admin_delete_rule', rule_id=r.id) }}" method="POST">
+                        <button type="submit" class="btn-danger">Delete</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="2">No hostel rules added yet.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+      {% endif %}
+    </main>
+
+    <footer class="footer">
+      HostelHub &mdash; General Student Accommodation Platform | Powered by Flask &amp; MySQL ({{ current_year }})
+    </footer>
+  </div>
+</body>
+</html>
